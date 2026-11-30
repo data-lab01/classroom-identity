@@ -1,0 +1,11 @@
+#!/bin/bash
+# Copies the Classroom Identity deployment kit out of this image.
+#   docker run --rm -v /opt/classroom-identity:/kit wamarobert/classroom-identity:1.0.0 get-kit
+set -e
+[ -d /kit ] && [ -w /kit ] || { echo "Mount a writable folder at /kit, e.g.:  docker run --rm -u 0 -v /opt/classroom-identity:/kit wamarobert/classroom-identity:1.0.0 get-kit"; exit 1; }
+for f in /opt/classroom/kit/* /opt/classroom/kit/.env.example; do
+  n=$(basename "$f")
+  if [ -e "/kit/$n" ] && [ "$n" != README.md ] && [ "$n" != LICENSE ] && [ "$n" != docs ]; then echo "  kept existing $n"; else cp -r "$f" /kit/; echo "  copied $n"; fi
+done
+chmod +x /kit/install.sh /kit/manage.sh
+printf '\nClassroom Identity kit 1.0.0 is ready (packaged by Robert Bakyayita).\nNext step -- run the installer on this server:\n\n    sudo bash <the folder you mounted>/install.sh\n\n'

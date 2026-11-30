@@ -1,0 +1,42 @@
+/* Classroom Identity -- professional university sign-in (packaged by Robert Bakyayita).
+   The text on the left comes from the realm display name (set in .env). */
+:root { --cr-navy:#0b2545; --cr-blue:#13315c; --cr-accent:#2b7bbd; --cr-text:#1f2933; --cr-muted:#5f6b7a; }
+html, body { color-scheme: light; }
+body#keycloak-bg { background:#f4f6fa !important; font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; }
+.pf-v5-c-login { padding-left:46%; min-height:100vh; box-sizing:border-box; background:none !important; }
+.pf-v5-c-login__container { max-width:440px; margin:0 auto; padding-top:8vh; }
+/* Left institution panel = the header */
+#kc-header { position:fixed; left:0; top:0; bottom:0; width:46%; box-sizing:border-box; padding:8vh 6vw; margin:0;
+  background:linear-gradient(155deg,var(--cr-navy) 0%,var(--cr-blue) 55%,#1d4e89 100%); color:#fff;
+  display:flex; flex-direction:column; justify-content:center; }
+#kc-header-wrapper { color:#fff !important; text-align:left; font-size:17px; line-height:1.5; padding:0;
+  text-transform:none !important; letter-spacing:normal !important; font-weight:400; }
+#kc-header-wrapper * { color:inherit; }
+#kc-header-wrapper .cr-inst, #kc-header-wrapper strong:first-child { display:block; font-size:30px; line-height:1.2; font-weight:700; margin:0 0 10px; }
+#kc-header-wrapper .cr-tag { display:block; color:rgba(255,255,255,.82); margin-bottom:30px; }
+#kc-header-wrapper .cr-help { display:block; font-size:13.5px; color:rgba(255,255,255,.8); border-top:1px solid rgba(255,255,255,.2); padding-top:18px; }
+#kc-header::before { content:"\1F512"; width:54px; height:54px; border-radius:14px; background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.25); display:flex; align-items:center; justify-content:center; font-size:24px; margin-bottom:26px; }
+#kc-header::after { content:"Classroom Identity \00B7  packaged by Robert Bakyayita"; position:absolute; bottom:22px; left:6vw;
+  font-size:11.5px; color:rgba(255,255,255,.55); }
+/* Right: sign-in card */
+.pf-v5-c-login__main { background:#fff !important; border:1px solid #e3e8ef; border-radius:14px !important;
+  box-shadow:0 10px 30px rgba(11,37,69,.08) !important; color:var(--cr-text) !important; }
+.pf-v5-c-login__main * { --pf-v5-global--Color--100: var(--cr-text); }
+#kc-page-title { color:var(--cr-navy) !important; font-weight:650; }
+.pf-v5-c-form-control { border-radius:8px !important; }
+.pf-v5-c-form-control input { color:#1f2933 !important; -webkit-text-fill-color:#1f2933 !important; }
+.pf-v5-c-button.pf-m-primary { background:var(--cr-navy) !important; border-radius:8px !important; font-weight:600; }
+.pf-v5-c-button.pf-m-primary:hover { background:var(--cr-blue) !important; }
+#kc-social-providers .pf-v5-c-button, #kc-social-providers a { border-radius:8px !important; }
+/* Phones */
+@media (max-width: 860px) {
+  .pf-v5-c-login { padding-left:0; padding-top:0 !important; }
+  .pf-v5-c-login__container { margin-top:0 !important; }
+  #kc-header { position:static; width:auto; padding:24px 22px; }
+  #kc-header::before { width:40px; height:40px; font-size:18px; margin-bottom:12px; }
+  #kc-header::after { display:none; }
+  #kc-header-wrapper .cr-inst, #kc-header-wrapper strong:first-child { font-size:22px; }
+  #kc-header-wrapper .cr-tag { margin-bottom:0; } #kc-header-wrapper .cr-help { display:none; }
+  .pf-v5-c-login__container { padding-top:16px; }
+}

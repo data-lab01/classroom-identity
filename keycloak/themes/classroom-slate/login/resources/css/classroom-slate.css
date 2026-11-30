@@ -1,0 +1,89 @@
+/* Classroom Identity -- slate style (packaged by Robert Bakyayita).
+   Two panels in warm charcoal: institution panel on the left, sign-in form on the right. */
+:root {
+  --sl-left:#2a2826; --sl-right:#312e2c; --sl-line:#45413e; --sl-text:#f3f0ec; --sl-muted:#b4ada6;
+  --sl-input:#3a3734; --sl-input-line:#57524e; --sl-red:#e2553f; --sl-teal:#5aaed1; --sl-teal-hover:#74c0e0; --sl-ink:#0f2632;
+  --keycloak-card-top-color: transparent;
+}
+html, body { color-scheme: dark; }
+body#keycloak-bg { background:var(--sl-right) !important; color:var(--sl-text); font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; }
+.pf-v5-c-login { background:none !important; padding:0 0 0 45% !important; min-height:100vh; box-sizing:border-box; display:flex; align-items:center; }
+.pf-v5-c-login__container { display:block !important; width:100%; max-width:390px; margin:0 auto; padding:40px 16px !important; }
+
+/* ---- left panel ---- */
+.cr-panel { position:fixed; top:0; left:0; bottom:0; width:45%; box-sizing:border-box; margin:0 !important; padding:34px 4vw !important;
+  background:var(--sl-left) !important; border-right:1px solid var(--sl-line); display:flex !important; flex-direction:column; color:var(--sl-text); text-align:left; }
+.cr-brand { display:flex; align-items:center; gap:12px; font-weight:600; font-size:16px; }
+.cr-logo { width:40px; height:40px; border-radius:10px; background:var(--sl-red); color:#fff; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+.cr-logo svg { width:22px; height:22px; }
+.cr-hero { margin:auto 0; max-width:440px; }
+.cr-headline { font-size:30px; line-height:1.22; font-weight:700; margin:0 0 26px; color:var(--sl-text); letter-spacing:-.01em; }
+.cr-features { list-style:none; margin:0; padding:0; }
+.cr-features li { display:flex; align-items:center; gap:12px; font-size:15px; color:#e2ddd8; padding:7px 0; }
+.cr-ficon { width:20px; height:20px; color:var(--sl-red); flex:0 0 auto; }
+.cr-ficon svg { width:20px; height:20px; display:block; }
+.cr-credit { font-size:11.5px; color:#8f8881; }
+
+/* ---- right: form without a card ---- */
+.pf-v5-c-login__main { background:transparent !important; box-shadow:none !important; border:0 !important; margin:0 !important; }
+.pf-v5-c-login__main-header, .pf-v5-c-login__main-body, .pf-v5-c-login__main-footer { padding-left:0 !important; padding-right:0 !important; border-top:0 !important; }
+#kc-page-title { color:var(--sl-text) !important; font-size:24px !important; font-weight:650 !important; margin-bottom:4px; }
+.cr-subtitle { color:var(--sl-muted); font-size:14px; margin:6px 0 0; }
+.pf-v5-c-form__label-text, .pf-v5-c-form__label { color:#d9d4ce !important; font-size:13px !important; font-weight:600 !important; }
+.pf-v5-c-check__label, #kc-form-options, #kc-form-options * { color:#e2ddd8 !important; }
+.pf-v5-c-form-control { background:var(--sl-input) !important; border:1px solid var(--sl-input-line) !important; border-radius:8px !important;
+  --pf-v5-c-form-control--after--BorderBottomColor: transparent; --pf-v5-c-form-control--hover--after--BorderBottomColor: transparent;
+  --pf-v5-c-form-control--focus--after--BorderBottomColor: transparent; }
+.pf-v5-c-form-control:focus-within { border-color:var(--sl-teal) !important; box-shadow:0 0 0 3px rgba(90,174,209,.22); }
+.pf-v5-c-form-control input { color:var(--sl-text) !important; -webkit-text-fill-color:var(--sl-text) !important; caret-color:var(--sl-teal); background:transparent !important; padding-top:11px; padding-bottom:11px; }
+.pf-v5-c-form-control input:-webkit-autofill { -webkit-box-shadow:0 0 0 1000px var(--sl-input) inset !important; }
+/* icons inside the fields */
+#username, #password { padding-left:40px !important; background-repeat:no-repeat !important; background-position:13px center !important; background-size:17px 17px !important; }
+#username { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b4ada6' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6'/%3E%3C/svg%3E") !important; }
+#password { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b4ada6' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") !important; }
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control, .pf-v5-c-button.pf-m-control { background:var(--sl-input) !important; border:1px solid var(--sl-input-line) !important; border-left:0 !important; color:var(--sl-muted) !important; border-radius:0 8px 8px 0 !important; }
+.pf-v5-c-check__input { accent-color:var(--sl-teal); }
+a, .pf-v5-c-button.pf-m-link { color:var(--sl-teal) !important; font-weight:600; }
+.pf-v5-c-button.pf-m-primary { background:var(--sl-teal) !important; color:var(--sl-ink) !important; border-radius:8px !important; font-weight:600; padding-top:11px; padding-bottom:11px; }
+.pf-v5-c-button.pf-m-primary:hover, .pf-v5-c-button.pf-m-primary:focus { background:var(--sl-teal-hover) !important; }
+/* other sign-in options (eduGAIN, Microsoft, Google) */
+.kc-login-divider, .kc-social-section .pf-v5-c-divider { color:var(--sl-muted) !important; }
+.kc-login-divider::before, .kc-login-divider::after { border-color:var(--sl-line) !important; }
+#kc-social-providers a, #kc-social-providers .pf-v5-c-button { background:var(--sl-input) !important; border:1px solid var(--sl-input-line) !important;
+  color:var(--sl-text) !important; border-radius:8px !important; display:flex !important; align-items:center; justify-content:center; gap:10px;
+  width:100%; box-sizing:border-box; padding:10px 14px !important; white-space:normal; font-weight:500; }
+#kc-social-providers a:hover { border-color:var(--sl-teal) !important; }
+#kc-social-providers svg, #kc-social-providers i { color:var(--sl-text); fill:currentColor; }
+/* notice under the form */
+.cr-notice { display:flex; align-items:center; gap:8px; margin-top:18px; padding-top:16px; border-top:1px solid var(--sl-line); color:var(--sl-muted); font-size:12.5px; }
+.cr-nicon { width:15px; height:15px; flex:0 0 auto; } .cr-nicon svg { width:15px; height:15px; display:block; }
+/* messages and errors */
+.pf-v5-c-alert { background:#3b2f2c !important; color:var(--sl-text) !important; border-radius:8px; }
+.pf-v5-c-helper-text__item-text, .kc-feedback-text { color:#ff9f8f !important; }
+
+/* ---- phones and small windows ---- */
+@media (max-width: 860px) {
+  .pf-v5-c-login { padding:0 !important; display:block; }
+  .cr-panel { position:static; width:auto; padding:22px 20px !important; border-right:0; border-bottom:1px solid var(--sl-line); }
+  .cr-hero { margin:18px 0 0; } .cr-headline { font-size:22px; margin:0; } .cr-features, .cr-credit { display:none; }
+  .pf-v5-c-login__container { padding:24px 18px !important; }
+}
+
+/* ---- single soft frame around fields and buttons (remove the built-in inner borders) ---- */
+.pf-v5-c-form-control::before, .pf-v5-c-form-control::after,
+.pf-v5-c-button.pf-m-tertiary::after, .pf-v5-c-button.pf-m-control::after { border:0 !important; box-shadow:none !important; }
+.pf-v5-c-form-control input { border:0 !important; box-shadow:none !important; outline:none !important; }
+.pf-v5-c-input-group { border-radius:8px; }
+.pf-v5-c-input-group > .pf-v5-c-input-group__item:first-child .pf-v5-c-form-control { border-radius:8px 0 0 8px !important; border-right:0 !important; }
+#kc-social-providers svg, #kc-social-providers svg path, #kc-social-providers .kc-social-provider-logo { color:var(--sl-text) !important; fill:currentColor !important; }
+#kc-social-providers a { justify-content:center !important; }
+/* heading and subtitle stacked */
+.pf-v5-c-login__main-header { display:flex !important; flex-direction:column !important; align-items:flex-start !important; gap:0 !important; grid-template-columns:none !important; }
+#kc-page-title { white-space:normal; width:100%; }
+/* provider icons are images: show them light on the dark buttons */
+#kc-social-providers img { filter:invert(1); opacity:.9; }
+@media (max-width: 860px) {
+  .pf-v5-c-login__container { padding:0 !important; max-width:none; }
+  .cr-panel { margin:0 !important; }
+  .pf-v5-c-login__main { padding:24px 18px 28px !important; }
+}

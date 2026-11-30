@@ -1,0 +1,39 @@
+#!/bin/bash
+# Classroom Identity -- local accounts (guests, visiting researchers). Packaged by Robert Bakyayita.
+#   classroom-users add [student|lecturer|staff]  < list    one "username" or "username, Full Name[, email]" per line
+#   classroom-users reset-password <username>   |   remove <username>   |   list
+set -uo pipefail
+KC="/opt/keycloak/bin/kcadm.sh"; export KCADM_CONFIG=/tmp/kcadm-users.config; R=${REALM:-university}
+kc() { "$KC" "$@" --config "$KCADM_CONFIG"; }
+kc config credentials --server http://localhost:8080 --realm master --user "${KC_BOOTSTRAP_ADMIN_USERNAME:-admin}" \
+   --password "${KC_BOOTSTRAP_ADMIN_PASSWORD:-}" >/dev/null 2>&1 || { echo "classroom-users: cannot sign in to Keycloak" >&2; exit 1; }
+csv() { local v=${1//\"/\"\"}; printf '"%s"' "$v"; }
+randpw() { head -c 64 /dev/urandom | base64 | tr -dc 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789' | head -c 12; }
+uid_of() { kc get users -r "$R" -q "username=$1" -q exact=true --fields id --format csv --noquotes 2>/dev/null | head -1 | tr -d '\r'; }
+case "${1:-}" in
+  add)
+    role=${2:-student}; echo "username,name,email,password,role"; n=0
+    while IFS= read -r line || [ -n "$line" ]; do
+      line=$(echo "$line" | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//'); [ -z "$line" ] && continue; [ "${line#\#}" != "$line" ] && continue
+      IFS=',' read -r user name email <<< "$line"; user=$(echo "$user" | tr -d ' ' | tr 'A-Z' 'a-z')
+      name=$(echo "${name:-}" | sed 's/^ *//;s/ *$//'); email=$(echo "${email:-}" | tr -d ' ')
+      if ! [[ "$user" =~ ^[a-z0-9][a-z0-9._@-]{1,60}$ ]]; then echo "$(csv "$user"),$(csv "$name"),\"\",\"\",\"invalid username\""; continue; fi
+      if [ -n "$(uid_of "$user")" ]; then echo "$(csv "$user"),$(csv "$name"),\"\",\"\",\"already exists\""; continue; fi
+      first=${name%% *}; last=${name#* }; [ "$last" = "$name" ] && last=""
+      args=(-s "username=$user" -s enabled=true -s 'requiredActions=["UPDATE_PASSWORD"]')
+      [ -n "$first" ] && args+=(-s "firstName=$first"); [ -n "$last" ] && args+=(-s "lastName=$last")
+      [ -n "$email" ] && args+=(-s "email=$email" -s emailVerified=true)
+      kc create users -r "$R" "${args[@]}" >/dev/null 2>&1 || { echo "$(csv "$user"),$(csv "$name"),\"\",\"\",\"error\""; continue; }
+      pw=$(randpw); kc set-password -r "$R" --username "$user" --new-password "$pw" --temporary >/dev/null
+      kc add-roles -r "$R" --uusername "$user" --rolename "$role" >/dev/null
+      echo "$(csv "$user"),$(csv "$name"),$(csv "$email"),$(csv "$pw"),$(csv "$role")"; n=$((n+1))
+    done; echo "classroom-users: $n account(s) created." >&2 ;;
+  reset-password)
+    [ -n "$(uid_of "${2:-}")" ] || { echo "classroom-users: no such user: ${2:-}" >&2; exit 1; }
+    pw=$(randpw); kc set-password -r "$R" --username "$2" --new-password "$pw" --temporary >/dev/null && echo "$2,$pw" ;;
+  remove)
+    id=$(uid_of "${2:-}"); [ -n "$id" ] || { echo "classroom-users: no such user: ${2:-}" >&2; exit 1; }
+    kc delete "users/$id" -r "$R" && echo "classroom-users: removed ${2}" >&2 ;;
+  list) kc get users -r "$R" --fields username,firstName,lastName,email --format csv --noquotes -q max=1000 ;;
+  *) sed -n '2,4p' "$0"; exit 1 ;;
+esac

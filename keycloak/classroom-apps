@@ -1,0 +1,65 @@
+#!/bin/bash
+# =====================================================================
+#  Classroom Identity -- connect any application to the university login
+#  Packaged by Robert Bakyayita · MIT License
+#
+#  classroom-apps add <name> <redirect-url> [--public]    OpenID Connect application
+#  classroom-apps add-saml <entity-id> <acs-url>           SAML application
+#  classroom-apps list | info <name> | remove <name>
+# =====================================================================
+set -uo pipefail
+KC="/opt/keycloak/bin/kcadm.sh"; export KCADM_CONFIG=/tmp/kcadm-apps.config; R=${REALM:-university}
+kc() { "$KC" "$@" --config "$KCADM_CONFIG"; }
+kc config credentials --server http://localhost:8080 --realm master --user "${KC_BOOTSTRAP_ADMIN_USERNAME:-admin}" \
+   --password "${KC_BOOTSTRAP_ADMIN_PASSWORD:-}" >/dev/null 2>&1 || { echo "classroom-apps: cannot sign in to Keycloak" >&2; exit 1; }
+cid_of() { kc get clients -r "$R" -q clientId="$1" --fields id --format csv --noquotes 2>/dev/null | head -1 | tr -d '\r'; }
+randsecret() { head -c 64 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 40; }
+ISSUER="${KC_HOSTNAME%/}/realms/$R"
+print_oidc() {  # name secret public
+  echo "client_id=$1"
+  [ "$3" = true ] || echo "client_secret=$2"
+  echo "issuer=$ISSUER"
+  echo "discovery_url=$ISSUER/.well-known/openid-configuration"
+  echo "authorization_url=$ISSUER/protocol/openid-connect/auth"
+  echo "token_url=$ISSUER/protocol/openid-connect/token"
+  echo "userinfo_url=$ISSUER/protocol/openid-connect/userinfo"
+  echo "logout_url=$ISSUER/protocol/openid-connect/logout"
+  echo "scopes=openid profile email roles"
+  echo "username_claim=preferred_username"
+  echo "roles_claim=roles"
+}
+case "${1:-}" in
+  add)
+    name=${2:-}; redirect=${3:-}; public=false; [ "${4:-}" = --public ] && public=true
+    [[ "$name" =~ ^[a-z0-9][a-z0-9-]{1,40}$ ]] || { echo "classroom-apps: name must be lowercase letters, digits and dashes" >&2; exit 1; }
+    [[ "$redirect" =~ ^https?:// ]] || { echo "classroom-apps: redirect URL must start with https://" >&2; exit 1; }
+    [ -z "$(cid_of "$name")" ] || { echo "classroom-apps: '$name' already exists (use: info $name)" >&2; exit 1; }
+    secret=$(randsecret)
+    args=(-s "clientId=$name" -s protocol=openid-connect -s enabled=true -s "publicClient=$public" -s standardFlowEnabled=true
+          -s directAccessGrantsEnabled=false -s implicitFlowEnabled=false -s "redirectUris=[\"$redirect\"]" -s 'webOrigins=["+"]'
+          -s 'attributes."post.logout.redirect.uris"=+' -s "description=Added with classroom-apps")
+    [ "$public" = true ] && args+=(-s 'attributes."pkce.code.challenge.method"=S256') || args+=(-s "secret=$secret")
+    out=$(kc create clients -r "$R" "${args[@]}" 2>&1) || { echo "classroom-apps: could not add '$name': $out" >&2; exit 1; }
+    print_oidc "$name" "$secret" "$public" ;;
+  add-saml)
+    entity=${2:-}; acs=${3:-}
+    [ -n "$entity" ] && [[ "$acs" =~ ^https?:// ]] || { echo "usage: add-saml <entity-id> <acs-url>" >&2; exit 1; }
+    [ -z "$(cid_of "$entity")" ] || { echo "classroom-apps: '$entity' already exists" >&2; exit 1; }
+    out=$(kc create clients -r "$R" -s "clientId=$entity" -s protocol=saml -s enabled=true -s "redirectUris=[\"$acs\"]" \
+      -s "attributes.\"saml_assertion_consumer_url_post\"=$acs" -s 'attributes."saml.server.signature"=true' \
+      -s 'attributes."saml_name_id_format"=username' -s 'attributes."saml.force.name.id.format"=true' \
+      -s "description=Added with classroom-apps" 2>&1) || { echo "classroom-apps: could not add SAML app: $out" >&2; exit 1; }
+    echo "entity_id=$entity"; echo "idp_metadata_url=$ISSUER/protocol/saml/descriptor"; echo "idp_sso_url=$ISSUER/protocol/saml" ;;
+  list)
+    kc get clients -r "$R" --fields clientId,protocol,description --format csv --noquotes | \
+      grep -vE '^(account|account-console|admin-cli|broker|realm-management|security-admin-console),' | sed 's/,Added with classroom-apps/,/' ;;
+  info)
+    id=$(cid_of "${2:-}"); [ -n "$id" ] || { echo "classroom-apps: no such app: ${2:-}" >&2; exit 1; }
+    pub=$(kc get "clients/$id" -r "$R" --fields publicClient --format csv --noquotes)
+    sec=$(kc get "clients/$id/client-secret" -r "$R" --fields value --format csv --noquotes 2>/dev/null)
+    print_oidc "$2" "$sec" "$pub" ;;
+  remove)
+    id=$(cid_of "${2:-}"); [ -n "$id" ] || { echo "classroom-apps: no such app: ${2:-}" >&2; exit 1; }
+    kc delete "clients/$id" -r "$R" && echo "classroom-apps: removed ${2}" >&2 ;;
+  *) sed -n '2,9p' "$0"; exit 1 ;;
+esac

@@ -1,0 +1,50 @@
+/* Classroom Identity -- red style (packaged by Robert Bakyayita).
+   Centred card on a warm neutral background with red accents.
+   The text above the card comes from the realm display name (set in .env). */
+:root { --keycloak-card-top-color:#c74634; --cr-red:#c74634; --cr-red-dark:#a33a2a; --cr-ink:#161513; --cr-muted:#6f6964; --cr-line:#dcd7d1; --cr-bg:#f5f3f1; }
+html, body { color-scheme: light; }
+body#keycloak-bg {
+  background-color:var(--cr-bg) !important;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(199,70,52,.10) 0, rgba(199,70,52,0) 38%),
+    radial-gradient(circle at 88% 82%, rgba(199,70,52,.08) 0, rgba(199,70,52,0) 40%),
+    repeating-linear-gradient(135deg, rgba(22,21,19,.025) 0 2px, transparent 2px 14px) !important;
+  font-family:"Segoe UI",-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif; color:var(--cr-ink);
+}
+body#keycloak-bg::before { content:""; position:fixed; top:0; left:0; right:0; height:6px; background:var(--cr-red); z-index:10; }
+.pf-v5-c-login { background:none !important; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:48px 16px; box-sizing:border-box; }
+.pf-v5-c-login__container { display:block !important; width:100%; max-width:440px; margin:0 auto; padding:0 !important; }
+/* Institution block above the card */
+#kc-header { width:100%; margin:0 0 22px; padding:0; background:none; text-align:center; display:flex; flex-direction:column; align-items:center; }
+#kc-header::before { content:"\1F512"; width:56px; height:56px; border-radius:12px; background:var(--cr-red); color:#fff;
+  display:flex; align-items:center; justify-content:center; font-size:24px; margin-bottom:16px; box-shadow:0 6px 16px rgba(199,70,52,.28); }
+#kc-header-wrapper { text-transform:none !important; letter-spacing:normal !important; color:var(--cr-ink) !important;
+  font-size:15px; line-height:1.45; padding:0; text-align:center; font-weight:400; }
+#kc-header-wrapper .cr-inst { display:block; font-size:26px; font-weight:700; color:var(--cr-ink); margin-bottom:6px; letter-spacing:-.01em; }
+#kc-header-wrapper .cr-tag { display:block; color:var(--cr-muted); }
+#kc-header-wrapper .cr-help { display:none; }
+/* The card */
+.pf-v5-c-login__main { width:100%; margin:0 !important; background:#fff !important; border:1px solid var(--cr-line) !important; border-top:0 !important;
+  border-radius:10px !important; box-shadow:0 12px 32px rgba(22,21,19,.10) !important; color:var(--cr-ink) !important; overflow:hidden; }
+.pf-v5-c-login__main-header { padding-top:28px !important; }
+#kc-page-title { font-size:20px !important; font-weight:600 !important; color:var(--cr-ink) !important; }
+.pf-v5-c-form__label-text, .pf-v5-c-check__label { color:var(--cr-ink) !important; }
+.pf-v5-c-form-control { border-radius:6px !important; --pf-v5-c-form-control--focus--after--BorderBottomColor: var(--cr-red);
+  --pf-v5-c-form-control--hover--after--BorderBottomColor: var(--cr-red); }
+.pf-v5-c-form-control:focus-within { box-shadow:0 0 0 3px rgba(199,70,52,.16); }
+.pf-v5-c-form-control input { color:var(--cr-ink) !important; -webkit-text-fill-color:var(--cr-ink) !important; caret-color:var(--cr-red); }
+.pf-v5-c-button.pf-m-primary { background:var(--cr-red) !important; border-radius:6px !important; font-weight:600; padding-top:10px; padding-bottom:10px; }
+.pf-v5-c-button.pf-m-primary:hover, .pf-v5-c-button.pf-m-primary:focus { background:var(--cr-red-dark) !important; }
+#kc-social-providers a, #kc-social-providers .pf-v5-c-button { border-radius:6px !important; border:1px solid var(--cr-line) !important; color:var(--cr-ink) !important;
+  display:flex !important; align-items:center; justify-content:center; gap:10px; width:100%; box-sizing:border-box; padding:10px 14px !important; white-space:normal; text-align:center; }
+#kc-social-providers a > *:first-child { flex:0 0 auto; }
+#kc-social-providers a:hover { border-color:var(--cr-red) !important; color:var(--cr-red) !important; }
+a, .pf-v5-c-button.pf-m-link { color:var(--cr-red) !important; }
+/* Help and credit under the card */
+.pf-v5-c-login__container::after { content:"Classroom Identity \00B7  packaged by Robert Bakyayita"; display:block; text-align:center;
+  margin-top:18px; font-size:12px; color:var(--cr-muted); }
+@media (max-width: 600px) {
+  .pf-v5-c-login { padding:28px 12px; align-items:flex-start; }
+  #kc-header-wrapper .cr-inst { font-size:21px; }
+  #kc-header::before { width:46px; height:46px; font-size:20px; }
+}

@@ -1,0 +1,19 @@
+{
+	default_sni {$LAN_IP:localhost}
+}
+
+{$KEYCLOAK_HOST} {
+	# The administration console is only reachable from the networks in ADMIN_ALLOWED_IPS
+	@admin {
+		path /admin* /realms/master/*
+		not remote_ip {$ADMIN_ALLOWED_IPS}
+	}
+	respond @admin "The administration console is only available from the university network." 403
+
+	reverse_proxy keycloak:8080
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin"
+	}
+}
