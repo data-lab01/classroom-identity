@@ -23,22 +23,19 @@ application, and prints the lines to paste into the application's settings.
    sign-in, a GitLab account is created for them automatically, with no admin approval needed, because the
    university has already verified who they are. Existing GitLab accounts with the same username are linked.
 
-## Classroom JupyterHub (prepared)
-`sudo ./manage.sh app-config jupyterhub` registers the client (callback `https://<host>/hub/oauth_callback`).
-JupyterHub's `GenericOAuthenticator` uses these settings:
-```python
-c.JupyterHub.authenticator_class = "generic-oauth"
-c.GenericOAuthenticator.oauth_callback_url = "https://<host>/hub/oauth_callback"
-c.GenericOAuthenticator.client_id = "jupyterhub"
-c.GenericOAuthenticator.client_secret = "<secret>"
-c.GenericOAuthenticator.authorize_url = "<SSO_ISSUER_URL>/protocol/openid-connect/auth"
-c.GenericOAuthenticator.token_url = "<SSO_ISSUER_URL>/protocol/openid-connect/token"
-c.GenericOAuthenticator.userdata_url = "<SSO_ISSUER_URL>/protocol/openid-connect/userinfo"
-c.GenericOAuthenticator.username_claim = "preferred_username"
-c.GenericOAuthenticator.scope = ["openid", "profile", "email"]
-c.GenericOAuthenticator.allow_all = True
-```
-These settings will be built into the next Classroom JupyterHub kit release.
+## Classroom JupyterHub (tested end to end)
+1. On the identity server: `sudo ./manage.sh app-config jupyterhub`
+2. Paste the printed lines into `/opt/classroom-jupyterhub/.env` and set `AUTH_MODE=sso`:
+   ```
+   AUTH_MODE=sso
+   SSO_ISSUER_URL=https://login.umu.ac.ug/realms/university
+   SSO_CLIENT_ID=jupyterhub
+   SSO_CLIENT_SECRET=...
+   SSO_LABEL=Uganda Martyrs University, Nkozi login
+   ```
+3. `sudo ./manage.sh start` on the JupyterHub server. Accounts are created at first sign-in, and people with the
+   **lecturer** or **staff** role automatically get lecturer rights (edit course materials, see submissions).
+   Requires [Classroom JupyterHub 2.0](https://github.com/data-lab01/classroom-jupyterhub) or later.
 
 ## Classroom OpenCloud (prepared)
 `sudo ./manage.sh app-config opencloud` registers a public client called `opencloud`, with PKCE.
